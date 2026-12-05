@@ -1,0 +1,11 @@
+# dependencies
+node_modules/
+
+# Cloudflare local state (local D1 database lives here)
+.wrangler/
+
+# secrets — Keystatic GitHub App credentials, Worker dev vars
+.env
+.env.*
+!.env.example
+.dev.vars

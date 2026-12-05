@@ -1,9 +1,28 @@
 {
-  // Static site served from Cloudflare's edge (Workers static assets, no server code).
+  // Astro build served from Cloudflare's edge.
+  // Pages stay prerendered static assets; only on-demand routes (the Keystatic
+  // admin at /keystatic and its API at /api/keystatic/*) run in the Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tihom-furniture",
   "compatibility_date": "2026-11-01",
+  // nodejs_compat: needed by the Astro adapter + Keystatic; with a compatibility
+  // date ≥ 2025-04-01 it also exposes Worker vars/secrets on process.env.
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./dist/_worker.js/index.js",
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",                 // env.DB / Astro.locals.runtime.env.DB
+      "database_name": "tihom-db",
+      // Replace with the id printed by `npx wrangler d1 create tihom-db`.
+      // Local development (--local) works with this placeholder.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ]
 }
