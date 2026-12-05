@@ -1,0 +1,3 @@
+# Review build — remove this file (or allow) when the site launches.
+User-agent: *
+Disallow: /

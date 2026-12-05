@@ -1,0 +1,149 @@
+---
+/**
+ * CATEGORY — /sofas/ and /lounge-chairs/
+ *  • Editorial header + parallax cover
+ *  • "Configure online" feature for products with a full page
+ *  • Filterable grid of catalogue designs (each → pre-filled enquiry)
+ *  • Made-to-order CTA and a hand-off to the other collection
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryGrid from '../components/CategoryGrid.jsx';
+import { brand, categories, productsIn, TONES } from '../data/products.js';
+import { enquireHref, productHref } from '../lib/product.js';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const featured = productsIn(category.slug);
+const other = categories.find((c) => c.slug !== category.slug);
+const swatchBg = (s) => (s.hexes ? `linear-gradient(90deg, ${s.hexes[0]} 0 50%, ${s.hexes[1]} 50% 100%)` : s.hex);
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${category.name} — ${brand.name}`,
+  description: category.intro,
+  hasPart: featured.map((p) => ({ '@type': 'Product', name: p.name, url: new URL(productHref(p), Astro.url).href })),
+};
+---
+
+<BaseLayout
+  title={`${category.name} — Made to order in ${brand.city} | TIHOM Furniture`}
+  description={`${category.headline} ${category.intro}`}
+  ogImage={category.cover}
+  jsonLd={itemList}
+>
+  <main>
+    <!-- Header -->
+    <section class="px-6 pb-16 pt-32 sm:px-10 sm:pt-36 lg:px-14 lg:pb-24 lg:pt-40">
+      <nav aria-label="Breadcrumb" data-page-fade class="mb-14 font-mono text-[10px] uppercase tracking-[0.24em] text-stone">
+        <ol class="flex items-center gap-3">
+          <li><a href="/" data-cursor="link" class="hover:text-ink">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="text-ink" aria-current="page">{category.name}</li>
+        </ol>
+      </nav>
+
+      <div class="grid items-end gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p data-page-split data-delay="0.1" data-duration="1.1" class="mb-6 font-mono text-[10px] uppercase tracking-[0.28em] text-stone">
+            {category.index} — {category.eyebrow}
+          </p>
+          <h1 data-page-split data-tilt data-delay="0.2" data-duration="1.7" class="font-display text-[clamp(4rem,13vw,13rem)] font-light leading-[0.82] tracking-[-0.04em]">
+            {category.name}
+          </h1>
+        </div>
+        <div class="lg:col-span-4 lg:pb-4">
+          <p data-page-split data-delay="0.5" data-stagger="0.07" class="font-display text-[clamp(1.4rem,2vw,1.9rem)] font-light leading-[1.2]">
+            {category.headline}
+          </p>
+          <p data-page-fade class="mt-5 text-[14px] leading-[1.8] text-ink/70">{category.intro}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parallax cover -->
+    <div data-reveal-img class="relative mx-6 h-[52svh] overflow-hidden bg-bone sm:mx-10 lg:mx-14 lg:h-[78svh]">
+      <img data-speed="0.2" src={category.cover} alt={category.coverAlt} class="absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover" fetchpriority="high" />
+    </div>
+
+    <!-- Configure online -->
+    {featured.length > 0 && (
+      <section class="px-6 py-24 sm:px-10 lg:px-14 lg:py-32">
+        <div class="mb-10 flex items-end justify-between gap-6 border-t border-line pt-6">
+          <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-stone">Configure online</p>
+          <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-stone">{String(featured.length).padStart(2, '0')}</p>
+        </div>
+        {featured.map((p) => (
+          <a href={productHref(p)} data-cursor="view" data-cursor-label="Open" class="group grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div data-reveal-img class="relative overflow-hidden bg-bone lg:col-span-7" style={{ aspectRatio: String(Math.max(p.cardAspect, 1.25)) }}>
+              <img src={p.swatches[0].image} alt={p.swatches[0].alt} loading="lazy" decoding="async" class="h-full w-full object-cover transition-[scale] duration-[1400ms] ease-tihom group-hover:scale-[1.04]" style={{ objectPosition: p.swatches[0].focal }} />
+              <span class="absolute left-5 top-5 rounded-full bg-paper/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur-md">Configure online</span>
+            </div>
+            <div class="lg:col-span-5">
+              <h2 data-page-split class="font-display text-[clamp(2.6rem,5vw,5rem)] font-light leading-[0.92] tracking-[-0.02em]">
+                {p.nameLead} <em class="italic text-taupe">{p.nameAccent}</em>
+              </h2>
+              <p data-page-fade class="mt-6 max-w-[40ch] text-[15px] leading-[1.8] text-ink/75">{p.tagline}</p>
+              <div data-page-fade class="mt-8 flex items-center gap-2">
+                {p.swatches.map((s) => (
+                  <span title={s.name} class="size-6 rounded-full shadow-[inset_0_-3px_6px_rgba(0,0,0,.15)] ring-1 ring-ink/10" style={{ background: swatchBg(s) }} />
+                ))}
+                <span class="ml-3 font-mono text-[10px] uppercase tracking-[0.2em] text-stone">{p.swatches.length} colours</span>
+              </div>
+              <span data-page-fade class="mt-10 inline-flex items-center gap-3 border-b border-ink/30 pb-1 text-[14px] transition-colors duration-500 group-hover:border-ink">
+                Choose your fabric <span aria-hidden>→</span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </section>
+    )}
+
+    <!-- Catalogue designs -->
+    <section class="px-6 pb-28 sm:px-10 lg:px-14 lg:pb-40">
+      <div class="mb-12 grid gap-6 lg:grid-cols-12">
+        <h2 data-page-split class="font-display text-[clamp(2.2rem,4.4vw,4.2rem)] font-light leading-[0.98] tracking-[-0.02em] lg:col-span-7">
+          From the {category.singular.toLowerCase()} catalogue
+        </h2>
+        <p data-page-fade class="max-w-[44ch] text-[14px] leading-[1.8] text-ink/70 lg:col-span-5 lg:self-end">
+          Every design is made to order. Pick one as a starting point and tell us the fabric, colour and size you need.
+        </p>
+      </div>
+      <CategoryGrid client:visible category={category} tones={TONES} />
+    </section>
+
+    <!-- Made-to-order band -->
+    <section class="border-y border-line bg-cream/60 px-6 py-24 sm:px-10 lg:px-14 lg:py-32">
+      <div class="grid items-end gap-10 lg:grid-cols-12">
+        <p data-page-split class="font-display text-[clamp(2.2rem,4.8vw,4.6rem)] font-light leading-[1] tracking-[-0.02em] lg:col-span-8">
+          {category.closing}
+        </p>
+        <div class="lg:col-span-4">
+          <p data-page-fade class="text-[14px] leading-[1.8] text-ink/70">{brand.process}</p>
+          <a data-page-fade href={enquireHref({ type: category.slug })} data-cursor="link" class="group relative isolate mt-8 inline-flex items-center gap-3 overflow-hidden rounded-full bg-ink px-8 py-4 text-[13px] text-paper">
+            <span aria-hidden class="absolute inset-x-[-10%] bottom-0 -z-10 h-[220%] translate-y-full rounded-[50%] bg-taupe transition-[translate,border-radius] duration-[900ms] ease-tihom group-hover:translate-y-[30%] group-hover:rounded-none"></span>
+            Start a custom {category.singular.toLowerCase()} <span aria-hidden>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hand-off to the other collection -->
+    {other && (
+      <a href={`/${other.slug}/`} data-cursor="view" data-cursor-label="View" class="group relative block h-[60svh] overflow-hidden bg-ink">
+        <img data-speed="0.2" src={other.cover} alt="" aria-hidden="true" loading="lazy" class="absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover opacity-70 transition-opacity duration-1000 ease-tihom group-hover:opacity-90" />
+        <div class="absolute inset-0 bg-linear-to-t from-ink/70 to-ink/10"></div>
+        <div class="relative flex h-full flex-col justify-end px-6 pb-14 text-paper sm:px-10 lg:px-14">
+          <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-paper/60">Next collection — {other.index}</p>
+          <p class="mt-4 flex items-end gap-6 font-display text-[clamp(3.4rem,10vw,9rem)] font-light leading-[0.85] tracking-[-0.03em]">
+            {other.name}
+            <span aria-hidden class="mb-3 text-[0.35em] transition-[translate] duration-700 ease-tihom group-hover:translate-x-3">→</span>
+          </p>
+        </div>
+      </a>
+    )}
+  </main>
+</BaseLayout>

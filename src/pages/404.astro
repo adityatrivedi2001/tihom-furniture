@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categories } from '../data/products.js';
+---
+
+<BaseLayout title="Page not found — TIHOM Furniture" description="This page could not be found." footerCta={false}>
+  <main class="flex min-h-[80svh] flex-col justify-center px-6 pb-24 pt-40 sm:px-10 lg:px-14">
+    <p data-page-split class="mb-8 font-mono text-[10px] uppercase tracking-[0.28em] text-stone">Error 404</p>
+    <h1 data-page-split data-tilt class="max-w-[14ch] font-display text-[clamp(3rem,9vw,9rem)] font-light leading-[0.9] tracking-[-0.03em]">
+      This room <em class="italic text-taupe">doesn’t exist.</em>
+    </h1>
+    <div data-page-fade class="mt-12 flex flex-wrap gap-3">
+      <a href="/" data-cursor="link" class="rounded-full border border-ink/25 px-7 py-4 text-[13px] transition-colors duration-700 ease-tihom hover:border-ink hover:bg-ink hover:text-paper">Back home</a>
+      {categories.map((c) => (
+        <a href={`/${c.slug}/`} data-cursor="link" class="rounded-full border border-ink/25 px-7 py-4 text-[13px] transition-colors duration-700 ease-tihom hover:border-ink hover:bg-ink hover:text-paper">{c.name}</a>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

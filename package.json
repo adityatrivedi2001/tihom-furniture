@@ -1,0 +1,24 @@
+{
+  "name": "tihom-furniture",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.3.0",
+    "@nanostores/persistent": "^1.3.5",
+    "@nanostores/react": "^2.0.1",
+    "@tailwindcss/vite": "^4.1.11",
+    "astro": "^5.13.0",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.8",
+    "nanostores": "^1.5.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.11"
+  }
+}

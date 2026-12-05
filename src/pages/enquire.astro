@@ -1,0 +1,70 @@
+---
+/**
+ * ENQUIRE · GET A QUOTE · CONTACT — /enquire/
+ * Accepts ?type=&piece=&colour=&ref= from product pages, catalogue tiles and CTAs.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryForm from '../components/EnquiryForm.jsx';
+import { brand, categories, products } from '../data/products.js';
+import { skuFor, telHref } from '../lib/product.js';
+import { orgJsonLd } from '../lib/seo.js';
+
+/* Reference → thumbnail lookup so the form can show what the visitor picked */
+const catalog: Record<string, { image: string; label: string }> = {};
+for (const p of products) {
+  for (const s of p.swatches) catalog[skuFor(p, s)] = { image: s.image, label: `${p.name} — ${s.name}` };
+}
+for (const c of categories) {
+  for (const d of c.designs) catalog[d.ref] = { image: d.image, label: `${d.title} — ${d.ref}` };
+}
+---
+
+<BaseLayout
+  title="Enquire & get a quote — TIHOM Furniture, Mumbai"
+  description="A well-made piece begins with a conversation. Tell TIHOM Furniture about your space, your style, and how you like to sit."
+  jsonLd={orgJsonLd(brand, Astro.url)}
+  footerCta={false}
+>
+  <main class="px-6 pb-28 pt-32 sm:px-10 sm:pt-36 lg:px-14 lg:pb-40 lg:pt-40">
+    <div class="grid gap-16 lg:grid-cols-12 lg:gap-14">
+      <!-- Left: invitation + direct contact (sticky on desktop) -->
+      <aside class="lg:col-span-5">
+        <div class="lg:sticky lg:top-32">
+          <p data-page-split data-delay="0.1" data-duration="1.1" class="mb-8 font-mono text-[10px] uppercase tracking-[0.28em] text-stone">
+            Enquire · Get a quote · Contact
+          </p>
+          <h1 data-page-split data-tilt data-delay="0.2" data-duration="1.6" class="font-display text-[clamp(3rem,6.4vw,6.6rem)] font-light leading-[0.9] tracking-[-0.03em]">
+            A well-made piece begins with a <em class="italic text-taupe">conversation.</em>
+          </h1>
+          <p data-page-split data-delay="0.5" data-stagger="0.06" class="mt-10 max-w-[40ch] text-[15px] leading-[1.8] text-ink/75">
+            Message us with your space, your style, and how you like to sit. TIHOM Furniture will help you create a piece with lasting comfort and quiet elegance.
+          </p>
+
+          <dl data-page-fade class="mt-12 grid gap-px overflow-hidden rounded-sm bg-line sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div class="bg-paper py-5 pr-5">
+              <dt class="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">Email</dt>
+              <dd class="mt-2"><a href={`mailto:${brand.email}`} data-cursor="link" data-quote="email-contact" class="font-display text-xl underline decoration-line underline-offset-4 hover:decoration-ink">{brand.email}</a></dd>
+            </div>
+            <div class="bg-paper py-5 pr-5 sm:pl-5 lg:pl-0 xl:pl-5">
+              <dt class="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">Phone</dt>
+              <dd class="mt-2"><a href={telHref(brand.phone)} data-cursor="link" data-quote="phone-contact" class="font-display text-xl underline decoration-line underline-offset-4 hover:decoration-ink">{brand.phone}</a></dd>
+            </div>
+            <div class="bg-paper py-5 pr-5 sm:col-span-2 lg:col-span-1 xl:col-span-2">
+              <dt class="font-mono text-[10px] uppercase tracking-[0.22em] text-stone">Studio</dt>
+              <dd class="mt-2 font-display text-xl">{brand.city}, India</dd>
+            </div>
+          </dl>
+
+          <div data-reveal-img class="relative mt-12 hidden aspect-[5/4] overflow-hidden bg-bone lg:block">
+            <img src="/images/signature-lounge-chair/life-pair.webp" alt="A pair of bouclé lounge chairs facing each other beneath a timber arch" loading="lazy" class="h-full w-full object-cover" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: the form -->
+      <div class="lg:col-span-7 lg:pt-4">
+        <EnquiryForm client:load brand={brand} catalog={catalog} />
+      </div>
+    </div>
+  </main>
+</BaseLayout>

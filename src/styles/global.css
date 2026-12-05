@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/*
+ * TIHOM brand palette — quiet luxury, warm and earthy.
+ * Tokens generate utilities (bg-paper, text-ink, border-line, bg-taupe/40 …):
+ *   paper  #F5F2EC  page ground (cream)
+ *   ink    #3A3530  primary text
+ *   stone  #736A61  secondary text (AA on paper)
+ *   taupe  #8B7867  accent / hover fills
+ *   olive  #5E6A3B, rust #A3452B  material accents
+ */
+@theme {
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #f5f2ec;
+  --color-cream: #ede6d9;
+  --color-bone: #e7e0d4;
+  --color-sand: #d9cfc0;
+  --color-line: #ddd5c9;
+  --color-taupe: #8b7867;
+  --color-stone: #736a61;
+  --color-ink: #3a3530;
+  --color-olive: #5e6a3b;
+  --color-rust: #a3452b;
+
+  /* Mirrors the GSAP CustomEases so CSS hovers feel identical to JS motion. */
+  --ease-tihom: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-tihom-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: var(--color-paper);
+    /* iOS: don't re-inflate text after rotating to landscape */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* iOS: no grey tap flash on custom controls; no double-tap-to-zoom delay */
+  a,
+  button,
+  [role="button"],
+  [role="radio"],
+  [role="tab"],
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+
+/* ---------- WebKit rendering safeguards ----------
+   Safari can paint scaled / transformed children outside an `overflow:hidden` or
+   clip-path'd parent while it animates (the circle reveal, inset wipes, rounded
+   gallery card). `isolation:isolate` gives each such surface its own stacking
+   context, which makes WebKit clip its children correctly. */
+[data-reveal-img],
+[data-tile-media],
+[data-hero-frame],
+[data-menu],
+[data-layer-clip],
+.clip-surface {
+  isolation: isolate;
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: hidden; /* fallback for Safari < 16 */
+  overflow: clip;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ---------- Pre-hydration: hide anything GSAP will reveal (no FOUC) ---------- */
+.js [data-split],
+.js [data-fade],
+.js [data-page-split],
+.js [data-page-fade] {
+  visibility: hidden;
+}
+
+/* ---------- Page-transition curtain ----------
+   Parked below the viewport; when arriving via an internal link (.pt-enter,
+   set by an inline head script) it starts down so the reveal has no flash.
+   Failsafe: if JS never runs, it lifts itself after 3s. */
+[data-curtain] {
+  transform: translateY(100%);
+}
+.pt-enter [data-curtain] {
+  transform: none;
+  animation: pt-failsafe 0.01s 3s forwards;
+}
+@keyframes pt-failsafe {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* SplitText line masks — breathing room so serif descenders never clip. */
+.split-line-mask {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.split-line {
+  will-change: transform;
+}
+
+/* ---------- Custom cursor ---------- */
+[data-cursor-root] {
+  display: none;
+}
+.has-cursor [data-cursor-root] {
+  display: block;
+}
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+
+/* Option B: the copy flanks the gallery card only on desktop with motion;
+   phones and reduced-motion users get the same copy in normal document flow. */
+.b-side-copy {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .b-side-copy {
+    display: block;
+  }
+  .b-static-copy {
+    display: none;
+  }
+}
+
+/* Film grain for photographic surfaces. */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

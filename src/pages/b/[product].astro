@@ -1,0 +1,45 @@
+---
+/**
+ * PRODUCT PAGE · OPTION B — Immersive Horizontal Flow.  Route: /b/[product]/
+ * Every product in data/products.js gets this page (sofa + lounge chair).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductConfigurator from '../../components/option-b/ProductConfigurator.jsx';
+import { brand, getCategory, products } from '../../data/products.js';
+import { productJsonLd } from '../../lib/seo.js';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const category = getCategory(product.category);
+const hero = product.swatches[0];
+const canonical = new URL(`/products/${product.slug}/`, Astro.site ?? Astro.url).href;
+---
+
+<BaseLayout
+  title={`${product.name} — ${product.collectionLine} | TIHOM Furniture`}
+  description={product.tagline}
+  ogImage={hero.image}
+  canonical={canonical}
+  variant="b"
+  jsonLd={productJsonLd(product, brand, Astro.url)}
+  footerPad
+>
+  <link slot="head" rel="preload" as="image" href={hero.image} fetchpriority="high" />
+
+  <main>
+    <ProductConfigurator client:load product={product} brand={brand} />
+
+    <section class="px-6 pb-36 pt-32 sm:px-10 lg:px-14 lg:pt-44">
+      <p class="mb-10 font-mono text-[10px] uppercase tracking-[0.28em] text-stone">TIHOM Furniture · {brand.city}</p>
+      <p data-page-split class="max-w-[22ch] font-display text-[clamp(2.2rem,5vw,5rem)] font-light leading-[1] tracking-[-0.02em]">
+        {product.closing}
+      </p>
+      <a href={`/${category.slug}/`} data-cursor="link" class="mt-12 inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.26em] text-stone hover:text-ink">
+        More {category.name.toLowerCase()} <span aria-hidden>→</span>
+      </a>
+    </section>
+  </main>
+</BaseLayout>

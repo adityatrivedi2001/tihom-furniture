@@ -1,0 +1,412 @@
+---
+/**
+ * Site shell: head, fonts, cursor, header + mobile menu, curtain page
+ * transitions, shared footer, and the Lenis ⇄ GSAP clock.
+ *
+ * Static-markup motion hooks (any page):
+ *   [data-page-split]   line-masked reveal on scroll
+ *   [data-page-fade]    fade-up on scroll (batched)
+ *   [data-reveal-img]   clip-path wipe + inner image settle on scroll
+ *   [data-speed="0.15"] scroll parallax (fraction of element height)
+ */
+import '../styles/global.css';
+import { brand, categories, nav } from '../data/products.js';
+import { telHref } from '../lib/product.js';
+import CartDrawer from '../components/CartDrawer.jsx';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  canonical?: string;
+  /** 'a' | 'b' — tagged on <html> and pushed to dataLayer for the A/B test. */
+  variant?: string;
+  jsonLd?: Record<string, unknown>;
+  /** Hide the footer's enquiry call-to-action (e.g. on the enquiry page itself). */
+  footerCta?: boolean;
+  /** Extra bottom padding when a fixed bar sits over the footer. */
+  footerPad?: boolean;
+}
+
+const { title, description, ogImage, canonical, variant, jsonLd, footerCta = true, footerPad = false } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => href !== '/#about' && path.startsWith(href);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" class="no-js" data-variant={variant}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="theme-color" content="#F5F2EC" />
+
+    <script is:inline define:vars={{ variant }}>
+      var h = document.documentElement;
+      h.classList.replace('no-js', 'js');
+      // Arriving via an internal link: start with the curtain down (no flash).
+      try { if (sessionStorage.getItem('tihom:pt') === '1') h.classList.add('pt-enter'); } catch (e) {}
+      if (variant) (window.dataLayer = window.dataLayer || []).push({ event: 'pdp_variant_view', variant: variant });
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter+Tight:wght@300;400;500&family=JetBrains+Mono:wght@400&display=swap"
+    />
+    <slot name="head" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+
+  <body class="bg-paper font-sans text-ink antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper">Skip to content</a>
+
+    <!-- Page-transition curtain -->
+    <div data-curtain aria-hidden="true" class="pointer-events-none fixed inset-0 z-[150] flex items-center justify-center bg-ink">
+      <span data-curtain-mark class="font-display text-[clamp(2rem,5vw,3.5rem)] tracking-[0.4em] text-paper/90">TIHOM</span>
+    </div>
+
+    <!-- Custom cursor -->
+    <div data-cursor-root aria-hidden="true" class="pointer-events-none fixed left-0 top-0 z-[200] opacity-0 mix-blend-difference">
+      <span data-cursor-dot class="absolute left-0 top-0 block size-2.5 rounded-full border border-white bg-white"></span>
+      <span data-cursor-label class="absolute left-0 top-0 block whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.22em] text-white opacity-0"></span>
+    </div>
+
+    <!-- Header: difference-blended so it reads over any surface -->
+    <header class="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+      <div class="flex items-center justify-between px-6 py-6 sm:px-10 lg:px-14">
+        <a href="/" data-cursor="link" class="pointer-events-auto font-display text-2xl tracking-[0.32em]" aria-label="TIHOM Furniture — home">TIHOM</a>
+        <nav aria-label="Primary" class="pointer-events-auto hidden items-center gap-10 text-[11px] uppercase tracking-[0.22em] md:flex">
+          {nav.slice(0, 3).map((n) => (
+            <a href={n.href} data-cursor="link" aria-current={isActive(n.href) ? 'page' : undefined} class:list={['transition-opacity duration-500 hover:opacity-100', isActive(n.href) ? 'opacity-100' : 'opacity-75']}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div class="pointer-events-auto flex items-center gap-6 text-[11px] uppercase tracking-[0.22em]">
+          <a href="/enquire/" data-cursor="link" class="hidden md:inline">Enquire</a>
+          <!-- Cart: plain Astro markup driven by the shared nanostore (see script) -->
+          <button type="button" data-cart-open data-cursor="link" aria-haspopup="dialog" aria-label="Open your selection" class="inline-flex items-baseline gap-1.5 uppercase tracking-[0.22em]">
+            Cart <span data-cart-count class="inline-block min-w-[1.4ch] text-left tabular-nums">0</span>
+          </button>
+          <button type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" class="md:hidden uppercase tracking-[0.22em]">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile menu -->
+    <div id="site-menu" data-menu role="dialog" aria-modal="true" aria-label="Menu" class="invisible fixed inset-0 z-[90] flex flex-col bg-ink text-paper">
+      <div class="flex items-center justify-between px-6 py-6">
+        <span class="font-display text-2xl tracking-[0.32em]">TIHOM</span>
+        <button type="button" data-menu-close class="text-[11px] uppercase tracking-[0.22em]">Close</button>
+      </div>
+      <nav aria-label="Mobile" class="mt-10 flex flex-col gap-1 px-6">
+        {nav.map((n, i) => (
+          <a href={n.href} class="flex items-baseline gap-4 overflow-hidden py-1">
+            <span data-menu-item class="flex items-baseline gap-4">
+              <span class="font-mono text-[10px] tracking-[0.2em] text-paper/50">0{i + 1}</span>
+              <span class="font-display text-[clamp(2.6rem,12vw,4rem)] font-light leading-[1.05]">{n.label}</span>
+            </span>
+          </a>
+        ))}
+      </nav>
+      <div data-menu-item class="mt-auto space-y-1 px-6 pb-10 text-[13px] text-paper/70">
+        <a class="block" href={`mailto:${brand.email}`}>{brand.email}</a>
+        <a class="block" href={telHref(brand.phone)}>{brand.phone}</a>
+        <p>{brand.city}</p>
+      </div>
+    </div>
+
+    <div id="main">
+      <slot />
+    </div>
+
+    <!-- Cart drawer: one instance per page, client-only (cart lives in localStorage) -->
+    <CartDrawer client:only="react" />
+
+    <!-- Shared footer -->
+    <footer class:list={['relative overflow-hidden bg-ink text-paper', footerPad ? 'pb-28' : '']}>
+      {footerCta && (
+        <a href="/enquire/" data-cursor="cta" data-cursor-label="Enquire" class="group block border-b border-paper/10 px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
+          <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-paper/50">Enquire · Get a quote</p>
+          <p class="mt-6 flex flex-wrap items-end justify-between gap-6">
+            <span data-page-split class="max-w-[16ch] font-display text-[clamp(2.6rem,6vw,6rem)] font-light leading-[0.95] tracking-[-0.02em]">
+              A well-made piece begins with a conversation.
+            </span>
+            <span class="flex size-20 items-center justify-center rounded-full border border-paper/30 transition-[background-color,border-color,color] duration-700 ease-tihom group-hover:border-paper group-hover:bg-paper group-hover:text-ink lg:size-28">
+              <svg aria-hidden viewBox="0 0 24 24" class="size-6 transition-[rotate] duration-700 ease-tihom group-hover:-rotate-45" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M4 12h16m-6-6l6 6-6 6" /></svg>
+            </span>
+          </p>
+        </a>
+      )}
+
+      <div class="grid gap-12 px-6 py-16 sm:grid-cols-2 sm:px-10 lg:grid-cols-4 lg:px-14">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-paper/45">Studio</p>
+          <p class="mt-5 max-w-[30ch] text-[14px] leading-[1.8] text-paper/75">{brand.about[0]}</p>
+        </div>
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-paper/45">Collections</p>
+          <ul class="mt-5 space-y-2 font-display text-xl font-light">
+            {categories.map((c) => (
+              <li><a href={`/${c.slug}/`} data-cursor="link" class="transition-opacity duration-500 hover:opacity-60">{c.name}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-paper/45">Contact</p>
+          <ul class="mt-5 space-y-2 text-[14px] text-paper/80">
+            <li><a href={`mailto:${brand.email}`} data-cursor="link" class="underline decoration-paper/25 underline-offset-4 hover:decoration-paper">{brand.email}</a></li>
+            <li><a href={telHref(brand.phone)} data-cursor="link" class="underline decoration-paper/25 underline-offset-4 hover:decoration-paper">{brand.phone}</a></li>
+            <li>{brand.city}, India</li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-paper/45">House</p>
+          <p class="mt-5 max-w-[24ch] font-display text-xl font-light leading-snug text-paper/85">{brand.promise}</p>
+        </div>
+      </div>
+
+      <div aria-hidden="true" class="overflow-hidden px-4 sm:px-8 lg:px-12">
+        <p data-footer-mark class="flex justify-between font-display text-[23vw] font-light leading-[0.8] tracking-[-0.02em] text-paper/[0.07]">
+          {'TIHOM'.split('').map((ch) => <span class="inline-block">{ch}</span>)}
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-between gap-4 border-t border-paper/10 px-6 py-6 font-mono text-[10px] uppercase tracking-[0.24em] text-paper/45 sm:px-10 lg:px-14">
+        <span>© {year} {brand.name}</span>
+        <span>Custom-made in {brand.city}</span>
+      </div>
+    </footer>
+
+    <script>
+      import Lenis from 'lenis';
+      import { EASE, enableScrollGuard, gsap, hasFinePointer, prefersReducedMotion, registerMotion, ScrollTrigger, SplitText } from '../lib/motion.js';
+      import { $cartCount, openCart } from '../store/cartStore.js';
+
+      registerMotion();
+      enableScrollGuard(); // iOS only: normalizeScroll if (and only if) scroll jank is measured
+      const reduced = prefersReducedMotion();
+      const html = document.documentElement;
+
+      /* ── Cart badge: any script can read the same store the React islands use ── */
+      (function initCartTrigger() {
+        const btn = document.querySelector<HTMLElement>('[data-cart-open]')!;
+        const badge = btn.querySelector<HTMLElement>('[data-cart-count]')!;
+        let previous = -1;
+        $cartCount.subscribe((n) => {
+          badge.textContent = String(n);
+          if (previous >= 0 && n > previous && !reduced) gsap.fromTo(badge, { yPercent: -60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.8, ease: EASE.out });
+          previous = n;
+        });
+        btn.addEventListener('click', openCart);
+      })();
+
+      /* ── Lenis ⇄ GSAP: one clock ─────────────────────────────────────── */
+      let lenis: Lenis | null = null;
+      if (!reduced) {
+        lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true, anchors: true });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis!.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+        (window as any).__lenis = lenis;
+      }
+
+      /* ── Page-transition curtain ──────────────────────────────────────── */
+      const curtain = document.querySelector<HTMLElement>('[data-curtain]')!;
+      const mark = curtain.querySelector<HTMLElement>('[data-curtain-mark]')!;
+      gsap.set(curtain, { y: 0, yPercent: 100 }); // take over from the CSS translate
+      if (html.classList.contains('pt-enter')) {
+        gsap.set(curtain, { yPercent: 0 });
+        html.classList.remove('pt-enter');
+        try { sessionStorage.removeItem('tihom:pt'); } catch (e) {}
+        gsap.timeline()
+          .to(mark, { autoAlpha: 0, y: -20, duration: 0.4, ease: 'power2.in' })
+          .to(curtain, { yPercent: -100, duration: 0.9, ease: EASE.inOut }, 0.1)
+          .set(curtain, { yPercent: 100 })
+          .set(mark, { autoAlpha: 1, y: 0 });
+      }
+      if (!reduced) {
+        document.addEventListener('click', (e) => {
+          const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+          if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+          const url = new URL(a.href, location.href);
+          if (url.origin !== location.origin) return; // mailto:, tel:, external
+          if (url.pathname === location.pathname && url.search === location.search) return; // same page / hash
+          e.preventDefault();
+          try { sessionStorage.setItem('tihom:pt', '1'); } catch (err) {}
+          gsap.fromTo(mark, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.25, ease: EASE.out });
+          gsap.fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: 0.75, ease: EASE.inOut, onComplete: () => location.assign(url.href) });
+        });
+      }
+      window.addEventListener('pageshow', (e) => {
+        if ((e as PageTransitionEvent).persisted) gsap.set(curtain, { yPercent: 100 }); // back/forward cache
+      });
+
+      /* ── Mobile menu ──────────────────────────────────────────────────── */
+      (function initMenu() {
+        const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+        const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+        const closeBtn = menu.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+        const items = menu.querySelectorAll('[data-menu-item]');
+        const tl = gsap.timeline({ paused: true })
+          .set(menu, { visibility: 'visible' })
+          .fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: reduced ? 0.01 : 0.8, ease: EASE.inOut })
+          .fromTo(items, { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: reduced ? 0.01 : 0.9, stagger: 0.06, ease: EASE.out }, reduced ? 0 : 0.35);
+        const open = () => {
+          openBtn.setAttribute('aria-expanded', 'true');
+          lenis?.stop();
+          gsap.set(menu, { visibility: 'visible' }); // must be visible before it can take focus
+          tl.timeScale(1).play();
+          closeBtn.focus();
+        };
+        const close = (returnFocus = true) => {
+          openBtn.setAttribute('aria-expanded', 'false');
+          lenis?.start();
+          tl.timeScale(1.6).reverse();
+          if (returnFocus) openBtn.focus();
+        };
+        tl.eventCallback('onReverseComplete', () => gsap.set(menu, { visibility: 'hidden' }));
+        openBtn.addEventListener('click', open);
+        closeBtn.addEventListener('click', () => close());
+        // Same-page links (e.g. /#about on the home page) don't navigate away — close the menu.
+        menu.querySelectorAll('a[href]').forEach((a) =>
+          a.addEventListener('click', () => {
+            const url = new URL((a as HTMLAnchorElement).href, location.href);
+            if (url.origin === location.origin && url.pathname === location.pathname) close(false);
+          }),
+        );
+        document.addEventListener('keydown', (e) => e.key === 'Escape' && openBtn.getAttribute('aria-expanded') === 'true' && close());
+      })();
+
+      /* ── Custom cursor ────────────────────────────────────────────────── */
+      const SIZES: Record<string, number> = { default: 10, link: 36, swatch: 64, cta: 96, view: 96 };
+      (function initCursor() {
+        const root = document.querySelector<HTMLElement>('[data-cursor-root]');
+        if (!root || !hasFinePointer()) return;
+        html.classList.add('has-cursor');
+        const dot = root.querySelector<HTMLElement>('[data-cursor-dot]')!;
+        const label = root.querySelector<HTMLElement>('[data-cursor-label]')!;
+        gsap.set([dot, label], { xPercent: -50, yPercent: -50 });
+        const xTo = gsap.quickTo(root, 'x', { duration: reduced ? 0 : 0.5, ease: 'power3.out' });
+        const yTo = gsap.quickTo(root, 'y', { duration: reduced ? 0 : 0.5, ease: 'power3.out' });
+        let visible = false;
+        let state = 'default';
+        const setState = (next: string, text = '') => {
+          if (next === state && label.textContent === text) return;
+          state = next;
+          const size = SIZES[next] ?? SIZES.default;
+          // Over a swatch the dot becomes a hollow ring: a solid difference-blended disc would
+          // invert the very colour the visitor is trying to judge.
+          gsap.to(dot, {
+            width: size,
+            height: size,
+            backgroundColor: next === 'swatch' ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,1)',
+            duration: 0.7,
+            ease: EASE.out,
+            overwrite: 'auto',
+          });
+          if (text) label.textContent = text;
+          gsap.to(label, { autoAlpha: text ? 1 : 0, scale: text ? 1 : 0.6, duration: 0.45, ease: EASE.out, overwrite: 'auto' });
+        };
+        window.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          if (!visible) {
+            visible = true;
+            gsap.set(root, { x: e.clientX, y: e.clientY });
+            gsap.to(root, { autoAlpha: 1, duration: 0.4 });
+          }
+          xTo(e.clientX);
+          yTo(e.clientY);
+        }, { passive: true });
+        document.addEventListener('pointerover', (e) => {
+          const t = (e.target as Element).closest<HTMLElement>('[data-cursor]');
+          setState(t?.dataset.cursor ?? 'default', t?.dataset.cursorLabel ?? '');
+        });
+        html.addEventListener('mouseleave', () => {
+          visible = false;
+          gsap.to(root, { autoAlpha: 0, duration: 0.3 });
+        });
+        window.addEventListener('pointerdown', () => gsap.to(dot, { scale: 0.72, duration: 0.25, ease: 'power3.out' }));
+        window.addEventListener('pointerup', () => gsap.to(dot, { scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.4)' }));
+      })();
+
+      /* ── Static-markup reveals ────────────────────────────────────────── */
+      document.fonts.ready.then(() => {
+        const splits = gsap.utils.toArray<HTMLElement>('[data-page-split]');
+        const fades = gsap.utils.toArray<HTMLElement>('[data-page-fade]');
+        gsap.set([...splits, ...fades], { visibility: 'visible' });
+        if (reduced) return;
+
+        splits.forEach((el) =>
+          SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'split-line',
+            autoSplit: true,
+            onSplit: (self) =>
+              gsap.from(self.lines, {
+                yPercent: 118,
+                rotate: el.dataset.tilt != null ? 4 : 0,
+                transformOrigin: '0% 100%',
+                duration: Number(el.dataset.duration ?? 1.4),
+                stagger: Number(el.dataset.stagger ?? 0.1),
+                delay: Number(el.dataset.delay ?? 0),
+                ease: EASE.out,
+                scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+              }),
+          }),
+        );
+
+        gsap.set(fades, { autoAlpha: 0, y: 32 });
+        ScrollTrigger.batch(fades, {
+          start: 'top 92%',
+          once: true,
+          onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.2, ease: EASE.out, stagger: 0.08, overwrite: true }),
+        });
+
+        gsap.utils.toArray<HTMLElement>('[data-reveal-img]').forEach((el) => {
+          const media = el.querySelector('img, [data-media]');
+          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+          tl.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: EASE.inOut, clearProps: 'clipPath' });
+          if (media) tl.fromTo(media, { scale: 1.25 }, { scale: 1, duration: 2, ease: EASE.expo }, 0);
+        });
+
+        gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
+          const s = Number(el.dataset.speed);
+          gsap.fromTo(el, { yPercent: -s * 50 }, { yPercent: s * 50, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+
+        const markLetters = document.querySelectorAll('[data-footer-mark] span');
+        gsap.from(markLetters, {
+          yPercent: 100,
+          duration: 1.4,
+          ease: EASE.out,
+          stagger: 0.06,
+          scrollTrigger: { trigger: '[data-footer-mark]', start: 'top 98%', once: true },
+        });
+
+        ScrollTrigger.refresh();
+      });
+
+      /* ── Analytics: quote / enquiry intent ────────────────────────────── */
+      document.addEventListener('click', (e) => {
+        const cta = (e.target as Element).closest<HTMLElement>('[data-quote]');
+        if (!cta) return;
+        (window as any).dataLayer?.push({
+          event: 'quote_intent',
+          variant: html.dataset.variant,
+          channel: cta.dataset.quote,
+          sku: cta.dataset.sku,
+        });
+      });
+    </script>
+  </body>
+</html>

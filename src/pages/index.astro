@@ -1,0 +1,266 @@
+---
+/**
+ * HOME — /
+ *  1. Hero: line-revealed headline; photograph expands from an inset frame to full-bleed on scroll
+ *  2. Marquee: catalogue line, direction + speed driven by scroll velocity
+ *  3. About: manifesto words light up as they scroll through the viewport
+ *  4. Collections → category pages
+ *  5. Featured pieces → product pages (A/B split URL)
+ *  6. Process: form · fabric · contrast · comfort
+ *  7. Quote band (parallax)
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brand, categories, products } from '../data/products.js';
+import { productHref } from '../lib/product.js';
+import { orgJsonLd } from '../lib/seo.js';
+
+const swatchBg = (s) =>
+  s.hexes ? `linear-gradient(90deg, ${s.hexes[0]} 0 50%, ${s.hexes[1]} 50% 100%)` : s.hex;
+
+const steps = [
+  { n: '01', title: 'Form', body: 'Sculptural sofas, lounge chairs, modular seating, and statement pieces.', image: '/images/home/form.webp', alt: 'A sculpted cream bouclé chair on walnut legs' },
+  { n: '02', title: 'Fabric', body: 'Colour, fabric, scale, and silhouette are not afterthoughts. They are the brief.', image: '/images/signature-lounge-chair/life-texture.webp', alt: 'Close-up of soft fringed cushions in warm neutral fabric' },
+  { n: '03', title: 'Contrast', body: 'Cream against taupe, light against depth — two moods in a single piece.', image: '/images/signature-lounge-chair/signature-two-tone.webp', alt: 'The two-tone Signature Lounge Chair in cream and warm taupe' },
+  { n: '04', title: 'Comfort', body: 'Considered proportions, durable construction, and a finish you want to live with every day.', image: '/images/home/comfort.webp', alt: 'A curved cream bouclé sofa in a sunlit room' },
+];
+
+const marqueeItems = ['Custom-made', 'Comfort-first', 'Made in Mumbai', 'One piece at a time'];
+---
+
+<BaseLayout
+  title="TIHOM Furniture — Custom sofas & lounge chairs, made to order in Mumbai"
+  description={brand.about[0]}
+  ogImage="/images/home/hero.webp"
+  jsonLd={orgJsonLd(brand, Astro.url)}
+>
+  <link slot="head" rel="preload" as="image" href="/images/home/hero.webp" fetchpriority="high" />
+
+  <main>
+    <!-- ═══ 1 · HERO ═══ -->
+    <section class="relative pt-32 sm:pt-36 lg:pt-40">
+      <div class="px-6 sm:px-10 lg:px-14">
+        <p data-page-split data-delay="0.15" data-duration="1.1" class="mb-8 font-mono text-[10px] uppercase tracking-[0.28em] text-stone">
+          Custom furniture house · {brand.city}
+        </p>
+        <h1 data-page-split data-tilt data-delay="0.25" data-duration="1.7" data-stagger="0.12" class="max-w-[15ch] font-display text-[clamp(3rem,8.4vw,9.2rem)] font-light leading-[0.9] tracking-[-0.03em]">
+          For homes that refuse to look like <em class="italic text-taupe">everyone else’s.</em>
+        </h1>
+        <div class="mt-12 flex flex-wrap items-end justify-between gap-8 pb-14 lg:pb-20">
+          <p data-page-fade class="max-w-[42ch] text-[15px] leading-[1.8] text-ink/75">
+            We design and make furniture to order — sculptural sofas, lounge chairs, modular seating, and statement pieces.
+          </p>
+          <div data-page-fade class="flex flex-wrap gap-3">
+            {categories.map((c) => (
+              <a href={`/${c.slug}/`} data-cursor="link" class="group relative isolate overflow-hidden rounded-full border border-ink/25 px-7 py-4 text-[13px] transition-colors duration-700 ease-tihom hover:border-ink hover:text-paper">
+                <span aria-hidden class="absolute inset-x-[-10%] bottom-0 -z-10 h-[220%] translate-y-full rounded-[50%] bg-ink transition-[translate,border-radius] duration-[900ms] ease-tihom group-hover:translate-y-[30%] group-hover:rounded-none" />
+                {c.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <figure data-hero-frame class="relative h-[70svh] overflow-hidden bg-bone sm:h-[88svh]">
+        <img data-hero-img src="/images/home/hero.webp" alt="A cream modular sectional sofa around low timber tables in warm evening light" class="h-full w-full object-cover" fetchpriority="high" />
+        <figcaption class="absolute bottom-6 left-6 font-mono text-[10px] uppercase tracking-[0.26em] text-paper/85 sm:bottom-10 sm:left-10 lg:left-14">
+          Sofa Collection — Timeless Elegance
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ═══ 2 · MARQUEE ═══ -->
+    <section aria-label="Custom-made, comfort-first" data-marquee class="overflow-hidden border-b border-line py-10 sm:py-14">
+      <div data-marquee-track class="flex w-max will-change-transform">
+        {[0, 1].map((copy) => (
+          <div aria-hidden={copy === 1 ? 'true' : undefined} class="flex shrink-0 items-center">
+            {[...marqueeItems, ...marqueeItems].map((t) => (
+              <span class="flex items-center whitespace-nowrap font-display text-[clamp(2.6rem,7vw,6.5rem)] font-light leading-none tracking-[-0.02em]">
+                <span class="px-6 sm:px-10">{t}</span>
+                <span aria-hidden class="text-taupe">✦</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ═══ 3 · ABOUT ═══ -->
+    <section id="about" class="scroll-mt-24 px-6 py-28 sm:px-10 lg:grid lg:grid-cols-12 lg:gap-10 lg:px-14 lg:py-44">
+      <p class="mb-10 font-mono text-[10px] uppercase tracking-[0.28em] text-stone lg:col-span-3 lg:mb-0">About us</p>
+      <div class="lg:col-span-9">
+        <p data-manifesto class="font-display text-[clamp(1.9rem,3.6vw,3.6rem)] font-light leading-[1.12] tracking-[-0.01em]">
+          {brand.about[0]} {brand.about[1]}
+        </p>
+        <div class="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-2">
+          <p data-page-fade class="max-w-[38ch] text-[15px] leading-[1.8] text-ink/75">{brand.about[2]}</p>
+          <p data-page-fade class="max-w-[38ch] text-[15px] leading-[1.8] text-ink/75">{brand.process}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 4 · COLLECTIONS ═══ -->
+    <section class="px-6 pb-28 sm:px-10 lg:px-14 lg:pb-44">
+      <div class="mb-12 flex items-end justify-between gap-6 border-t border-line pt-6">
+        <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-stone">Collections</p>
+        <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-stone">{String(categories.length).padStart(2, '0')}</p>
+      </div>
+      <div class="grid gap-14 md:grid-cols-2 md:gap-8 lg:gap-12">
+        {categories.map((c, i) => (
+          <a href={`/${c.slug}/`} data-cursor="view" data-cursor-label="View" class:list={['group block', i === 1 && 'md:mt-32']}>
+            <div data-reveal-img class="relative aspect-[4/5] overflow-hidden bg-bone">
+              <img src={c.cover} alt={c.coverAlt} loading="lazy" decoding="async" class="h-full w-full object-cover transition-[scale] duration-[1400ms] ease-tihom group-hover:scale-[1.05]" />
+              <span class="absolute left-5 top-5 rounded-full bg-paper/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur-md">{c.designs.length} designs</span>
+            </div>
+            <div class="mt-6 flex items-baseline justify-between gap-6">
+              <h2 class="font-display text-[clamp(2.2rem,4vw,3.8rem)] font-light leading-none">
+                <span class="mr-3 align-top font-mono text-[10px] tracking-[0.2em] text-stone">{c.index}</span>{c.name}
+              </h2>
+              <span aria-hidden class="flex size-12 shrink-0 items-center justify-center rounded-full border border-ink/20 transition-[background-color,color,border-color] duration-700 ease-tihom group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
+                <svg viewBox="0 0 24 24" class="size-4 transition-[rotate] duration-700 ease-tihom group-hover:-rotate-45" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M4 12h16m-6-6l6 6-6 6" /></svg>
+              </span>
+            </div>
+            <p class="mt-4 max-w-[40ch] text-[15px] leading-[1.7] text-ink/70">{c.headline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- ═══ 5 · FEATURED PIECES ═══ -->
+    <section class="bg-cream/60 px-6 py-28 sm:px-10 lg:px-14 lg:py-40">
+      <div class="mb-16 flex flex-wrap items-end justify-between gap-6">
+        <h2 data-page-split class="max-w-[16ch] font-display text-[clamp(2.4rem,5vw,4.8rem)] font-light leading-[0.98] tracking-[-0.02em]">
+          The pieces you can configure today.
+        </h2>
+        <p data-page-fade class="max-w-[34ch] text-[14px] leading-[1.8] text-ink/70">Choose a fabric and colour on the piece’s page, then request a quote for your room.</p>
+      </div>
+
+      <div class="space-y-24 lg:space-y-32">
+        {products.map((p, i) => (
+          <article class="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <a href={productHref(p)} data-cursor="view" data-cursor-label="Open" class:list={['group block lg:col-span-7', i % 2 === 1 && 'lg:order-2']}>
+              <div data-reveal-img class="relative overflow-hidden bg-bone" style={{ aspectRatio: String(Math.max(p.cardAspect, 1.25)) }}>
+                <img src={p.swatches[0].image} alt={p.swatches[0].alt} loading="lazy" decoding="async" class="h-full w-full object-cover transition-[scale] duration-[1400ms] ease-tihom group-hover:scale-[1.04]" style={{ objectPosition: p.swatches[0].focal }} />
+              </div>
+            </a>
+            <div class:list={['lg:col-span-5', i % 2 === 1 && 'lg:order-1']}>
+              <p data-page-fade class="font-mono text-[10px] uppercase tracking-[0.26em] text-stone">{p.collection}</p>
+              <h3 data-page-split class="mt-5 font-display text-[clamp(2.4rem,4.4vw,4.4rem)] font-light leading-[0.95] tracking-[-0.02em]">
+                {p.nameLead} <em class="italic text-taupe">{p.nameAccent}</em>
+              </h3>
+              <p data-page-fade class="mt-6 max-w-[40ch] text-[15px] leading-[1.8] text-ink/75">{p.tagline}</p>
+              <div data-page-fade class="mt-8 flex items-center gap-2" aria-label={`Available in ${p.swatches.map((s) => s.name).join(', ')}`}>
+                {p.swatches.map((s) => (
+                  <span title={s.name} class="size-6 rounded-full shadow-[inset_0_-3px_6px_rgba(0,0,0,.15)] ring-1 ring-ink/10" style={{ background: swatchBg(s) }} />
+                ))}
+                <span class="ml-3 font-mono text-[10px] uppercase tracking-[0.2em] text-stone">{p.material.label}</span>
+              </div>
+              <a data-page-fade href={productHref(p)} data-cursor="link" class="mt-10 inline-flex items-center gap-3 border-b border-ink/30 pb-1 text-[14px] transition-colors duration-500 hover:border-ink">
+                Configure the {p.nameAccent.toLowerCase()} <span aria-hidden>→</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ═══ 6 · PROCESS ═══ -->
+    <section class="px-6 py-28 sm:px-10 lg:px-14 lg:py-44">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-stone lg:col-span-3">How we work</p>
+        <div class="lg:col-span-9">
+          <h2 data-page-split class="max-w-[18ch] font-display text-[clamp(2.4rem,5vw,4.8rem)] font-light leading-[0.98] tracking-[-0.02em]">
+            You choose the form, the fabric, the contrast, the comfort.
+          </h2>
+          <p data-page-fade class="mt-8 max-w-[52ch] text-[15px] leading-[1.8] text-ink/75">
+            We handle design, craft, and delivery so what you approved on screen is what arrives in the room.
+          </p>
+        </div>
+      </div>
+
+      <ol class="mt-20 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        {steps.map((s, i) => (
+          <li class:list={['flex flex-col', i % 2 === 1 && 'lg:pt-20']}>
+            <div data-reveal-img class="relative aspect-[4/5] overflow-hidden bg-bone">
+              <img src={s.image} alt={s.alt} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            </div>
+            <p data-page-fade class="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
+              <span class="font-mono text-[10px] tracking-[0.22em] text-stone">{s.n}</span>
+              <span class="font-display text-3xl font-light">{s.title}</span>
+            </p>
+            <p data-page-fade class="mt-3 max-w-[32ch] text-[14px] leading-[1.75] text-ink/70">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- ═══ 7 · QUOTE BAND ═══ -->
+    <section class="relative h-[85svh] min-h-[520px] overflow-hidden bg-ink">
+      <img data-speed="0.25" src="/images/home/room.webp" alt="" aria-hidden="true" loading="lazy" class="absolute inset-x-0 -top-[15%] h-[130%] w-full object-cover opacity-80" />
+      <div class="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/25 to-ink/10"></div>
+      <div class="relative flex h-full flex-col justify-end px-6 pb-16 text-paper sm:px-10 lg:px-14 lg:pb-24">
+        <p class="mb-8 font-mono text-[10px] uppercase tracking-[0.28em] text-paper/60">From the sofa collection</p>
+        <blockquote data-page-split class="max-w-[16ch] font-display text-[clamp(2.6rem,6.5vw,6.8rem)] font-light leading-[0.95] tracking-[-0.02em]">
+          Luxury should feel quiet, not loud.
+        </blockquote>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import { EASE, gsap, prefersReducedMotion, registerMotion, ScrollTrigger, SplitText } from '../lib/motion.js';
+
+    registerMotion();
+    const reduced = prefersReducedMotion();
+
+    if (!reduced) {
+      /* Hero photograph: inset frame → full bleed, with counter-zoom */
+      const frame = document.querySelector<HTMLElement>('[data-hero-frame]')!;
+      const img = frame.querySelector('[data-hero-img]');
+      gsap.from(frame, { y: 90, autoAlpha: 0, duration: 1.6, delay: 0.55, ease: EASE.out });
+      const mm = gsap.matchMedia();
+      mm.add({ wide: '(min-width: 768px)' }, (ctx) => {
+        const inset = ctx.conditions!.wide ? 'inset(7% 20% 7% 20% round 6px)' : 'inset(4% 6% 4% 6% round 4px)';
+        const st = { trigger: frame, start: 'top 85%', end: 'top 8%', scrub: true };
+        gsap.fromTo(frame, { clipPath: inset }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: st });
+        gsap.fromTo(img, { scale: 1.28 }, { scale: 1, ease: 'none', scrollTrigger: st });
+      });
+
+      /* Marquee: drifts on its own; scroll speed accelerates it, scroll direction steers it */
+      const track = document.querySelector<HTMLElement>('[data-marquee-track]');
+      if (track) {
+        let x = 0;
+        let dir = 1;
+        let v = 0;
+        let lastY = window.scrollY;
+        gsap.ticker.add((_t, dt) => {
+          const y = window.scrollY;
+          const dy = y - lastY;
+          lastY = y;
+          if (dy !== 0) dir = dy > 0 ? 1 : -1;
+          v += (Math.min(Math.abs(dy), 80) - v) * 0.1;
+          x -= (0.018 + v * 0.01) * dir * (dt / 16.667);
+          x = gsap.utils.wrap(-50, 0, x);
+          gsap.set(track, { xPercent: x });
+        });
+      }
+
+      /* Manifesto: each word lights up as it passes through the reading line */
+      document.fonts.ready.then(() => {
+        const manifesto = document.querySelector<HTMLElement>('[data-manifesto]');
+        if (!manifesto) return;
+        SplitText.create(manifesto, {
+          type: 'words',
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.fromTo(self.words, { opacity: 0.14 }, {
+              opacity: 1,
+              ease: 'none',
+              stagger: 0.1,
+              scrollTrigger: { trigger: manifesto, start: 'top 78%', end: 'bottom 50%', scrub: true },
+            }),
+        });
+        ScrollTrigger.refresh();
+      });
+    }
+  </script>
+</BaseLayout>

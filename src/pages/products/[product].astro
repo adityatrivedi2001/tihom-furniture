@@ -1,0 +1,43 @@
+---
+/**
+ * A/B splitter — the canonical product URL. Static-host friendly:
+ *   • ?variant=a|b forces a variant (QA, ad links) and sticks it
+ *   • otherwise a stored assignment is reused, or a 50/50 coin flip is stored
+ *   • no JS → falls back to Option A
+ * Swap for edge middleware (Netlify/Vercel/Cloudflare) if you want server-side
+ * assignment without the client hop.
+ */
+import { products } from '../../data/products.js';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const a = `/a/${product.slug}/`;
+const b = `/b/${product.slug}/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{product.name} | TIHOM Furniture</title>
+    <script is:inline define:vars={{ a, b }}>
+      (function () {
+        var KEY = 'tihom:pdp-variant';
+        var forced = new URLSearchParams(location.search).get('variant');
+        var v = forced === 'a' || forced === 'b' ? forced : null;
+        try { v = v || localStorage.getItem(KEY); } catch (e) {}
+        if (v !== 'a' && v !== 'b') v = Math.random() < 0.5 ? 'a' : 'b';
+        try { localStorage.setItem(KEY, v); } catch (e) {}
+        location.replace((v === 'a' ? a : b) + location.hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${a}`} /></noscript>
+    <style>body{margin:0;background:#F5F2EC}</style>
+  </head>
+  <body></body>
+</html>

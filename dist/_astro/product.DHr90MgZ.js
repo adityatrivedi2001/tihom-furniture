@@ -1,0 +1,10 @@
+var c={exports:{}},i={};/**
+ * @license React
+ * react-jsx-runtime.production.js
+ *
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */var l;function x(){if(l)return i;l=1;var e=Symbol.for("react.transitional.element"),r=Symbol.for("react.fragment");function t(a,n,o){var u=null;if(o!==void 0&&(u=""+o),n.key!==void 0&&(u=""+n.key),"key"in n){o={};for(var s in n)s!=="key"&&(o[s]=n[s])}else o=n;return n=o.ref,{$$typeof:e,type:a,key:u,ref:n!==void 0?n:null,props:o}}return i.Fragment=r,i.jsx=t,i.jsxs=t,i}var m;function R(){return m||(m=1,c.exports=x()),c.exports}var d=R();const f=(e,r)=>`${e.skuPrefix}-${e.material.code}-${r.code}`,$=e=>`tel:${e.replace(/[^+\d]/g,"")}`,q=(e,r="en-IN",t="INR")=>e.price==null?"Price on request":new Intl.NumberFormat(r,{style:"currency",currency:t,maximumFractionDigits:0}).format(e.price);function p({type:e,piece:r,colour:t,ref:a}={}){const n=new URLSearchParams;e&&n.set("type",e),r&&n.set("piece",r),t&&n.set("colour",t),a&&n.set("ref",a);const o=n.toString();return`/enquire/${o?`?${o}`:""}`}const y=(e,r)=>p({type:e.category,piece:e.name,colour:r.note?`${r.name} (${r.note})`:r.name,ref:f(e,r)}),j=(e,r="en-IN",t="INR")=>new Intl.NumberFormat(r,{style:"currency",currency:t,maximumFractionDigits:0}).format(e),v=(e,r,{dimension:t=null,price:a=e.price}={})=>({sku:f(e,r),productName:e.name,configuredPrice:a??null,image:r.image,textileGrade:e.material.label,dimension:t,colour:r.name,category:e.category});function E(e){const r=[...new Set(e.map(t=>t.category).filter(Boolean))];return p({type:r.length===1?r[0]:void 0,piece:e.map(t=>t.quantity>1?`${t.productName} ×${t.quantity}`:t.productName).join("; "),colour:e.map(t=>t.colour).filter(Boolean).join(", "),ref:e.map(t=>t.sku).join(", ")})}function k(e,r,t){return`mailto:${e}?subject=${encodeURIComponent(r)}&body=${encodeURIComponent(t.join(`
+`))}`}export{y as a,v as b,E as c,p as e,j as f,d as j,k as m,q as p,f as s,$ as t};

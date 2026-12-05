@@ -1,0 +1,32 @@
+---
+/** Internal review index for the product-page A/B variants. Not linked from the site. */
+import '../styles/global.css';
+import { products } from '../data/products.js';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>TIHOM — PDP prototypes</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Inter+Tight:wght@400&family=JetBrains+Mono&display=swap" />
+  </head>
+  <body class="min-h-svh bg-paper font-sans text-ink antialiased">
+    <main class="mx-auto max-w-5xl px-6 py-20 sm:px-10">
+      <p class="font-display text-2xl tracking-[0.32em]">TIHOM</p>
+      <p class="mt-4 font-mono text-[10px] uppercase tracking-[0.26em] text-stone">Product page · A/B prototypes</p>
+      {products.map((p) => (
+        <section class="mt-14">
+          <h1 class="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-light leading-none">{p.name}</h1>
+          <ul class="mt-6 grid gap-px overflow-hidden rounded-sm bg-line sm:grid-cols-2">
+            <li class="bg-paper"><a href={`/a/${p.slug}/`} class="block p-7 hover:bg-cream"><span class="font-mono text-[10px] uppercase tracking-[0.26em] text-stone">Option A</span><span class="mt-2 block font-display text-2xl font-light">Editorial Split-Screen</span></a></li>
+            <li class="bg-paper"><a href={`/b/${p.slug}/`} class="block p-7 hover:bg-cream"><span class="font-mono text-[10px] uppercase tracking-[0.26em] text-stone">Option B</span><span class="mt-2 block font-display text-2xl font-light">Immersive Horizontal Flow</span></a></li>
+          </ul>
+          <p class="mt-3 text-[13px] text-stone">Live split: <a class="underline underline-offset-4" href={`/products/${p.slug}/`}>/products/{p.slug}/</a> · force with <code class="font-mono">?variant=a|b</code></p>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
